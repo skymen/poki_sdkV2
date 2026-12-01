@@ -13,6 +13,18 @@ const sdkContext = {
   submitScore: () => {},
 };
 
+// Track the first user interaction from page load, so the first gameplay start
+// can be held back until the player has interacted.
+function onFirstUserInteraction() {
+  if (sdkContext.hasUserInteracted) return;
+  sdkContext.hasUserInteracted = true;
+  document.removeEventListener("pointerdown", onFirstUserInteraction, true);
+  document.removeEventListener("keydown", onFirstUserInteraction, true);
+  dispatch("userInteracted");
+}
+document.addEventListener("pointerdown", onFirstUserInteraction, true);
+document.addEventListener("keydown", onFirstUserInteraction, true);
+
 let supportedNetworks = [
   {
     name: "Poki",
@@ -87,6 +99,17 @@ let supportedNetworks = [
           sdk.gameLoadingFinished();
           beacon("loadingEnd");
         });
+        const startGameplay = () => {
+          sdkContext.gameplayStarted = true;
+          sdk.gameplayStart();
+        };
+        listen("userInteracted", () => {
+          if (!sdkContext.pendingGameplayStart || sdkContext.gameplayStarted)
+            return;
+          sdkContext.pendingGameplayStart = false;
+          startGameplay();
+          console.log("[Poki] Triggered delayed gameplay start");
+        });
         listen("gameplayStart", () => {
           beacon("gameplayStart");
           if (sdkContext.gameplayStarted) return;
@@ -96,13 +119,15 @@ let supportedNetworks = [
             !sdkContext.hasUserInteracted &&
             data.poki_autoDelayGameplayStart
           ) {
+            if (!sdkContext.pendingGameplayStart)
+              console.log(
+                "[Poki] Delaying gameplay start until the first user interaction",
+              );
             sdkContext.pendingGameplayStart = true;
-            console.log("Delaying gameplay start until user interaction...");
             return;
           }
 
-          sdkContext.gameplayStarted = true;
-          sdk.gameplayStart();
+          startGameplay();
         });
         listen("gameplayStop", () => {
           beacon("gameplayStop");
@@ -136,7 +161,20 @@ let supportedNetworks = [
               dispatch("rewardedEnd", success);
             });
         });
+        // Poki reserves "/" (event paths) and "^" (funnel keys) in measure() values
+        const toMeasureValue = (value, field) => {
+          const str = String(value ?? "");
+          const cleaned = str.replace(/[\/^]/g, "-");
+          if (cleaned !== str)
+            console.warn(
+              `[Poki] "/" and "^" are reserved in event ${field} values, sending "${cleaned}" instead of "${str}"`,
+            );
+          return cleaned;
+        };
         listen("analyticsEvent", (category, what, action) => {
+          category = toMeasureValue(category, "category");
+          what = toMeasureValue(what, "what");
+          action = toMeasureValue(action, "action");
           beacon(`${category}_${action}`);
           sdk.measure(category, what, action);
         });
@@ -159,30 +197,6 @@ let supportedNetworks = [
     },
   },
 ];
-
-// Setup user interaction listener
-function setupUserInteractionListener() {
-  const handleInteraction = () => {
-    if (!sdkContext.hasUserInteracted) {
-      sdkContext.hasUserInteracted = true;
-      console.log("User interaction detected for SDK");
-
-      // If there's a pending gameplay start, trigger it now
-      if (sdkContext.pendingGameplayStart && !sdkContext.gameplayStarted) {
-        sdkContext.pendingGameplayStart = false;
-        sdkContext.gameplayStarted = true;
-        if (sdk && sdk.gameplayStart) {
-          sdk.gameplayStart();
-          console.log("Triggered delayed gameplay start");
-        }
-      }
-    }
-  };
-
-  // Listen for user interactions
-  document.addEventListener("pointerdown", handleInteraction, { once: true });
-  document.addEventListener("keydown", handleInteraction, { once: true });
-}
 
 const Wrapper = {
   get enabled() {
@@ -210,9 +224,6 @@ const Wrapper = {
               currentSdk.implementation.setUpEventListeners(debug, data);
               if (currentSdk.implementation.init)
                 await currentSdk.implementation.init(debug, data);
-
-              // Setup user interaction listener for delayed gameplay start
-              setupUserInteractionListener();
 
               Wrapper.loadingStart();
               resolve();
@@ -274,7 +285,10 @@ const Wrapper = {
       return Promise.resolve(false);
     }
     return new Promise((resolve) => {
-      let gameplayStarted = sdkContext.gameplayStarted;
+      // A start still waiting for the first interaction counts as started here,
+      // so it doesn't fire during the ad and is restored afterwards
+      let gameplayStarted =
+        sdkContext.gameplayStarted || sdkContext.pendingGameplayStart;
       if (gameplayStarted) Wrapper.gameplayStop();
       dispatch("interstitial");
       listenOnce("interstitialEnd", (...args) => {
@@ -290,7 +304,10 @@ const Wrapper = {
       return Promise.resolve(true);
     }
     return new Promise((resolve) => {
-      let gameplayStarted = sdkContext.gameplayStarted;
+      // A start still waiting for the first interaction counts as started here,
+      // so it doesn't fire during the ad and is restored afterwards
+      let gameplayStarted =
+        sdkContext.gameplayStarted || sdkContext.pendingGameplayStart;
       if (gameplayStarted) Wrapper.gameplayStop();
       dispatch("rewarded", size);
       listenOnce("rewardedEnd", (...args) => {

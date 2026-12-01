@@ -101,19 +101,19 @@
           "SendEvent": {
             "list-name": "Enviar evento",
             "display-text": "Enviar evento de analítica [i]{0}[/i], [i]{1}[/i], [i]{2}[/i]",
-            "description": "Envía un evento de analítica",
+            "description": "Envía un evento de analítica del juego (Poki measure). Usa start, complete o fail para el progreso, visible o interact para la interfaz, o cualquier acción personalizada. No uses / ni ^.",
             "params": {
               "category": {
                 "name": "Categoría",
-                "desc": "La categoría del evento"
+                "desc": "El grupo general, p. ej. level, tutorial, button, shop-item, rewarded"
               },
               "action": {
                 "name": "Qué",
-                "desc": "Sobre qué trata el evento"
+                "desc": "Lo que se mide en concreto, p. ej. 1, tutorial, shop, treasure-chest"
               },
               "label": {
                 "name": "Acción",
-                "desc": "La acción realizada"
+                "desc": "start, complete o fail (progreso), visible o interact (interfaz), o cualquier valor personalizado"
               }
             }
           },

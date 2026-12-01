@@ -1,16 +1,17 @@
 export const config = {
   highlight: false,
-  deprecated: true,
+  deprecated: false,
   isAsync: false,
   listName: "Send Event",
   displayText: "Send Analytics Event [i]{0}[/i], [i]{1}[/i], [i]{2}[/i]",
-  description: "Send an analytics event",
+  description:
+    "Send a game analytics event (Poki measure). Use start, complete or fail for progress, visible or interact for UI, or any custom action. Do not use / or ^.",
   params: [
     {
       id: "category",
       autocompleteId: "category",
       name: "Category",
-      desc: "The category of the event",
+      desc: "The broad group, e.g. level, tutorial, button, shop-item, rewarded",
       type: "string",
       initialValue: "",
     },
@@ -18,7 +19,7 @@ export const config = {
       id: "action",
       autocompleteId: "action",
       name: "What",
-      desc: "What the event is about",
+      desc: "The specific thing measured, e.g. 1, tutorial, shop, treasure-chest",
       type: "string",
       initialValue: "",
     },
@@ -26,7 +27,7 @@ export const config = {
       id: "label",
       autocompleteId: "label",
       name: "Action",
-      desc: "The action that was taken",
+      desc: "start, complete or fail (progress), visible or interact (UI), or any custom value",
       type: "string",
       initialValue: "",
     },

@@ -63,5 +63,10 @@
     "added": "",
     "changed": "",
     "fixed": "Fixed a bug that could cause naming conflicts on the domside"
+  },
+  "2.5.1.0": {
+    "added": "",
+    "changed": "Send Event is now public",
+    "fixed": "A delayed gameplay start could fire while an ad was playing\nClicks and key presses made while the game loads now count for the delayed gameplay start"
   }
 }

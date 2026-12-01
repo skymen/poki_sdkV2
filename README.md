@@ -1,14 +1,16 @@
 <img src="./src/icon.svg" width="100" /><br>
 # Poki SDK
 <i>Simple plugin for games to be hosted on the Poki Platform (https://sdk.poki.com/)</i> <br>
-### Version 2.5.0.1
+### Version 2.5.1.0
 
-[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/skymen/poki_sdkV2/releases/download/skymen_pokiSDK-2.5.0.1.c3addon/skymen_pokiSDK-2.5.0.1.c3addon)
+[<img src="https://placehold.co/200x50/4493f8/FFF?text=Download&font=montserrat" width="200"/>](https://github.com/skymen/poki_sdkV2/releases/download/skymen_pokiSDK-2.5.1.0.c3addon/skymen_pokiSDK-2.5.1.0.c3addon)
 <br>
 <sub> [See all releases](https://github.com/skymen/poki_sdkV2/releases) </sub> <br>
 
-#### What's New in 2.5.0.1
-- **Fixed:** Fixed a bug that could cause naming conflicts on the domside
+#### What's New in 2.5.1.0
+- **Changed:** Send Event is now public
+- **Fixed:** A delayed gameplay start could fire while an ad was playing
+- **Fixed:** Clicks and key presses made while the game loads now count for the delayed gameplay start
 
 <sub>[View full changelog](#changelog)</sub>
 
@@ -67,7 +69,7 @@ npm run dev
 | Login | Prompt the user to log in. If the user logs in, the page will refresh. If already logged in, resolves immediately. |  |
 | Interstitial | Request an interstitial ad | Tag             *(string)* <br> |
 | Rewarded | Request a rewarded ad | Tag             *(string)* <br>Size             *(combo)* <br> |
-| Send Event | Send an analytics event | Category             *(string)* <br>What             *(string)* <br>Action             *(string)* <br> |
+| Send Event | Send a game analytics event (Poki measure). Use start, complete or fail for progress, visible or interact for UI, or any custom action. Do not use / or ^. | Category             *(string)* <br>What             *(string)* <br>Action             *(string)* <br> |
 | Gameplay Start | Notify the SDK that the gameplay has started |  |
 | Gameplay Stop | Notify the SDK that the gameplay has stopped |  |
 | Loading End | Manually notify the SDK that the game has finished loading |  |
@@ -113,6 +115,11 @@ npm run dev
 
 ---
 ## Changelog
+
+**2.5.1.0**
+- **Changed:** Send Event is now public
+- **Fixed:** A delayed gameplay start could fire while an ad was playing
+- **Fixed:** Clicks and key presses made while the game loads now count for the delayed gameplay start
 
 **2.5.0.1**
 - **Fixed:** Fixed a bug that could cause naming conflicts on the domside
